@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>IP Aggregator Dashboard</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="container">
+    <h2>IP Aggregator Dashboard</h2>
+    <form method="post" action="/aggregate">
+        <button type="submit">Aggregate IPs from Sources</button>
+    </form>
+    {% if message %}<div class="message">{{ message }}</div>{% endif %}
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    <form method="post" action="/insert">
+        <input type="text" name="new_ip" placeholder="Insert new IP" required>
+        <button type="submit">Insert</button>
+    </form>
+    <form method="post" action="/search">
+        <input type="text" name="search_ip" placeholder="Search IP">
+        <button type="submit">Search</button>
+    </form>
+    <table>
+        <tr><th>IP Address</th><th>Actions</th></tr>
+        {% for ip in ip_list %}
+        <tr>
+            <form method="post" action="/update">
+                <td>
+                    <input type="hidden" name="old_ip" value="{{ ip }}">
+                    <input type="text" name="new_ip" value="{{ ip }}" required>
+                </td>
+                <td>
+                    <button type="submit">Update</button>
+                    <a href="/delete/{{ ip }}" onclick="return confirm('Delete this IP?');">Delete</a>
+                </td>
+            </form>
+        </tr>
+        {% endfor %}
+    </table>
+    <!-- Pagination Controls -->
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        {% if page > 1 %}
+            <a href="?page={{ page - 1 }}">&laquo; Prev</a>
+        {% endif %}
+        {% for p in range(1, total_pages + 1) %}
+            {% if p == page %}
+                <span class="current-page">{{ p }}</span>
+            {% else %}
+                <a href="?page={{ p }}">{{ p }}</a>
+            {% endif %}
+        {% endfor %}
+        {% if page < total_pages %}
+            <a href="?page={{ page + 1 }}">Next &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+</body>
+</html>
